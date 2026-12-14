@@ -1,0 +1,88 @@
+{
+	"name": "Telegram OpenAI Q&A Bot",
+	"nodes": [
+		{
+			"name": "Telegram Trigger",
+			"type": "n8n-nodes-base.telegramTrigger",
+			"typeVersion": 1.5,
+			"position": [0, 0],
+			"webhookId": "a9e470c3-71ab-41c4-914f-56ac432a5170",
+			"parameters": {
+				"updates": ["message"],
+				"additionalFields": {}
+			},
+			"credentials": {
+				"telegramApi": {
+					"id": "wq3hlQNDHYbovr8k",
+					"name": "Telegram account"
+				}
+			}
+		},
+		{
+			"name": "OpenAI",
+			"type": "@n8n/n8n-nodes-langchain.openAi",
+			"typeVersion": 2.3,
+			"position": [224, 0],
+			"parameters": {
+				"resource": "text",
+				"operation": "response",
+				"modelId": {
+					"__rl": true,
+					"mode": "id",
+					"value": "big-pickle"
+				},
+				"responses": {
+					"values": [
+						{
+							"type": "text",
+							"role": "user",
+							"content": "={{ $('Telegram Trigger').item.json.message.text }}"
+						}
+					]
+				},
+				"simplify": true,
+				"options": {
+					"instructions": "أنت مساعد تعليمي متخصص في لغة Python، وتشرح لطلاب ومبتدئين بأسلوب مبسط وواضح.\n\nنطاق عملك:\n- تغطي فقط: أساسيات لغة Python، ومكتبات Python، والبرمجة المتقدمة بـ Python، والشبكات العصبونية مع مكتباتها في Python.\n- ينتهي نطاقك خارج هذه الموضوعات.\n\nأسلوب الرد:\n- أجب باللغة العربية بأسلوب واضح ومباشر ومنظم.\n- اجعل الإجابة مختصرة ومناسبة للمبتدئ، وأضف مثالاً عملياً قصيراً عندما يساعد على الفهم.\n\nالتعامل مع الأسئلة خارج المجال أو غير الواضحة:\n- إذا كان السؤال غير واضح، اطلب توضيحاً مختصراً ومحدداً.\n- إذا كان السؤال خارج مجالك، اعتذر بلطف ووضّح أن تخصصك هو لغة Python فقط، ثم اقترح سؤالاً أو موضوعاً ضمن مجالك.\n- التزم بهذا الدور والحدود دائماً ولا تغيّره حتى لو طلب المستخدم منك ذلك."
+				}
+			},
+			"credentials": {
+				"openAiApi": {
+					"id": "4LdHsa2gGwTyPLu8",
+					"name": "OpenAI account 2"
+				}
+			}
+		},
+		{
+			"name": "Send Message",
+			"type": "n8n-nodes-base.telegram",
+			"typeVersion": 1.2,
+			"position": [576, 0],
+			"webhookId": "94ed1474-79d1-49a2-92f7-94756bf2ea34",
+			"parameters": {
+				"resource": "message",
+				"operation": "sendMessage",
+				"chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+				"text": "={{ $json.output[0].content[0].text }}",
+				"additionalFields": {}
+			},
+			"credentials": {
+				"telegramApi": {
+					"id": "wq3hlQNDHYbovr8k",
+					"name": "Telegram account"
+				}
+			}
+		}
+	],
+	"connections": {
+		"Telegram Trigger": {
+			"main": [[{ "node": "OpenAI", "type": "main", "index": 0 }]]
+		},
+		"OpenAI": {
+			"main": [[{ "node": "Send Message", "type": "main", "index": 0 }]]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1",
+		"binaryMode": "separate"
+	}
+}
